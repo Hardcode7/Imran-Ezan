@@ -27,7 +27,6 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-          cache: gradle
 
       - name: Proje kaynak arşivini aç
         run: |
@@ -42,6 +41,16 @@ jobs:
       - name: Android projesini oluştur
         working-directory: project-src
         run: npx cap add android
+
+      - name: Gradle önbelleğini yükle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('project-src/android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
 
       - name: Android izin ve sürüm ayarları
         working-directory: project-src
