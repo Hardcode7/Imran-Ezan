@@ -28,12 +28,10 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Proje kaynaklarını indir
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Proje kaynak arşivini aç
         run: |
+          cat source-archive/part-*.b64 | tr -d '\n' | base64 -d > "$RUNNER_TEMP/Imran-Ezan-proje.zip"
           mkdir -p project-src
-          gh release download source-v1.2.0 --repo "$GITHUB_REPOSITORY" --pattern 'Imran-Ezan-proje.zip' --dir "$RUNNER_TEMP"
           unzip -q "$RUNNER_TEMP/Imran-Ezan-proje.zip" -d project-src
 
       - name: Bağımlılıkları kur
