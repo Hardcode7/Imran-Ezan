@@ -23,10 +23,11 @@ jobs:
         with:
           node-version: 22
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
 
       - name: Proje kaynak arşivini aç
         run: |
@@ -61,7 +62,16 @@ jobs:
         working-directory: project-src/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease bundleRelease --no-daemon
+          for attempt in 1 2 3; do
+            if ./gradlew assembleRelease bundleRelease --no-daemon; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            echo "Gradle bağımlılık indirme denemesi $attempt başarısız; önbellek korunarak yeniden denenecek."
+            sleep $((attempt * 30))
+          done
 
       - name: İmza anahtarını hazırla
         id: key
