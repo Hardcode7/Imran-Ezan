@@ -1,0 +1,54 @@
+{
+  "name": "imran-ezan-desktop",
+  "version": "1.2.0",
+  "private": true,
+  "description": "İmran Ezan Windows masaüstü uygulaması",
+  "main": "main.cjs",
+  "scripts": {
+    "dist": "electron-builder --win nsis --x64",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "electron": "45.8.1",
+    "electron-builder": "26.18.0"
+  },
+  "overrides": {
+    "glob": "^14.0.6",
+    "minimatch": "^11.0.8",
+    "semver": "^7.8.6",
+    "tar": "^8.0.2"
+  },
+  "build": {
+    "appId": "com.miristudio.miriileislam",
+    "productName": "İmran Ezan",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.cjs",
+      "web-server.cjs",
+      "www/**/*",
+      "app.ico"
+    ],
+    "win": {
+      "icon": "app.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Imran-Ezan-Setup.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true
+    }
+  }
+}

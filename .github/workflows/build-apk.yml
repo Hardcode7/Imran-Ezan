@@ -131,3 +131,50 @@ jobs:
           files: |
             project-src/Imran-Ezan.apk
             project-src/Imran-Ezan.aab
+
+  windows:
+    runs-on: windows-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Proje kaynak arşivini aç
+        shell: pwsh
+        run: |
+          $parts = Get-ChildItem source-archive/part-*.b64 | Sort-Object Name
+          $encoded = (($parts | ForEach-Object { Get-Content -LiteralPath $_.FullName -Raw }) -join '') -replace '\s', ''
+          $archive = Join-Path $env:RUNNER_TEMP 'Imran-Ezan-proje.zip'
+          [IO.File]::WriteAllBytes($archive, [Convert]::FromBase64String($encoded))
+          Expand-Archive -LiteralPath $archive -DestinationPath project-src
+          New-Item -ItemType Directory -Force desktop/www | Out-Null
+          Copy-Item project-src/www/* desktop/www -Recurse -Force
+          Copy-Item project-src/store/play-icon-512.png desktop/icon-source.png
+          python desktop/make_icon.py desktop/icon-source.png desktop/app.ico
+
+      - name: Kurulum paketini derle
+        working-directory: desktop
+        env:
+          BUILD_VERSION: 1.2.${{ github.run_number }}
+        run: |
+          npm ci --no-audit --no-fund
+          npm version $env:BUILD_VERSION --no-git-tag-version
+          npm run dist
+
+      - name: Windows Setup dosyasını yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Imran-Ezan-Windows-Setup
+          path: desktop/dist/Imran-Ezan-Setup.exe
+          if-no-files-found: error
+
+      - name: Windows Setup dosyasını Release'e ekle
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.2.${{ github.run_number }}
+          files: desktop/dist/Imran-Ezan-Setup.exe

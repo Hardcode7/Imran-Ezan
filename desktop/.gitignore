@@ -1,0 +1,6 @@
+node_modules/
+dist/
+www/
+app.ico
+icon-source.png
+__pycache__/
