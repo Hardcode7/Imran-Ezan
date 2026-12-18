@@ -113,10 +113,13 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Imran-Ezan
-          path: |
-            project-src/Imran-Ezan.apk
-            project-src/Imran-Ezan.aab
+          name: Imran-Ezan-APK
+          path: project-src/Imran-Ezan.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Imran-Ezan-AAB
+          path: project-src/Imran-Ezan.aab
 
       - name: APK ve AAB dosyalarını Release'e yükle
         uses: softprops/action-gh-release@v2
